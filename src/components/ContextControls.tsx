@@ -1,7 +1,7 @@
 /**
  * @fileoverview Context Controls panel component.
- * Provides form inputs for the user's context profile including role, urgency,
- * budget, risk, time constraint, and query fields.
+ * Provides accessible form inputs for the user's context profile including
+ * role, urgency, budget, risk tolerance, time constraint, and optional context.
  * @module components/ContextControls
  */
 
@@ -9,29 +9,42 @@
 
 import React from 'react';
 import type { ContextProfile, RiskLevel } from '@/types/assistant';
+import { ENGINE_THRESHOLDS, VALIDATION_LIMITS } from '@/lib/constants';
 
 /** Props for the ContextControls component */
-interface ContextControlsProps {
+export interface ContextControlsProps {
   /** Current context profile values */
-  context: ContextProfile;
+  readonly context: ContextProfile;
   /** Handler for field changes */
-  onChange: (field: keyof ContextProfile, value: string | number) => void;
+  readonly onChange: (field: keyof ContextProfile, value: string | number) => void;
   /** Whether the form is currently submitting */
-  isLoading: boolean;
+  readonly isLoading: boolean;
 }
+
+const RISK_OPTIONS: readonly RiskLevel[] = ['LOW', 'MEDIUM', 'HIGH'];
+
+const RISK_LABELS: Record<RiskLevel, string> = {
+  LOW: '🟢 LOW — Flexible, can experiment',
+  MEDIUM: '🟡 MEDIUM — Standard production',
+  HIGH: '🔴 HIGH — Regulated / mission-critical',
+};
 
 /**
  * Form controls for configuring the architecture decision context.
- * All inputs have proper labels, ARIA attributes, and helper text.
+ * All inputs carry explicit labels, `aria-describedby` helper text, and length limits.
+ *
+ * @param props - Context profile state and change handler
+ * @returns Rendered fieldset of context input controls
  */
-export default function ContextControls({ context, onChange, isLoading }: ContextControlsProps) {
-  const riskOptions: RiskLevel[] = ['LOW', 'MEDIUM', 'HIGH'];
-
+export default function ContextControls({
+  context,
+  onChange,
+  isLoading,
+}: ContextControlsProps): React.ReactElement {
   return (
     <fieldset disabled={isLoading} className="space-y-4">
       <legend className="sr-only">Architecture Decision Context</legend>
 
-      {/* Role */}
       <div>
         <label
           htmlFor="ctx-role"
@@ -53,35 +66,34 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
             color: 'var(--text-primary)',
           }}
           aria-describedby="ctx-role-help"
-          maxLength={200}
+          maxLength={VALIDATION_LIMITS.MAX_FIELD_LENGTH}
         />
         <p id="ctx-role-help" className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
           Your role determines the perspective of the advice
         </p>
       </div>
 
-      {/* Urgency Level */}
       <div>
         <label
           htmlFor="ctx-urgency"
           className="block text-sm font-medium mb-1"
           style={{ color: 'var(--text-primary)' }}
         >
-          Urgency Level: {context.urgencyLevel}/10
+          Urgency Level: {context.urgencyLevel}/{ENGINE_THRESHOLDS.URGENCY_MAX}
         </label>
         <input
           id="ctx-urgency"
           type="range"
-          min={1}
-          max={10}
+          min={ENGINE_THRESHOLDS.URGENCY_MIN}
+          max={ENGINE_THRESHOLDS.URGENCY_MAX}
           value={context.urgencyLevel}
           onChange={(e) => onChange('urgencyLevel', parseInt(e.target.value, 10))}
           className="w-full accent-indigo-500"
           aria-describedby="ctx-urgency-help"
-          aria-valuemin={1}
-          aria-valuemax={10}
+          aria-valuemin={ENGINE_THRESHOLDS.URGENCY_MIN}
+          aria-valuemax={ENGINE_THRESHOLDS.URGENCY_MAX}
           aria-valuenow={context.urgencyLevel}
-          aria-valuetext={`Urgency level ${context.urgencyLevel} out of 10`}
+          aria-valuetext={`Urgency level ${context.urgencyLevel} out of ${ENGINE_THRESHOLDS.URGENCY_MAX}`}
         />
         <div className="flex justify-between text-xs" style={{ color: 'var(--text-muted)' }}>
           <span>Low priority</span>
@@ -92,7 +104,6 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
         </p>
       </div>
 
-      {/* Budget Constraint */}
       <div>
         <label
           htmlFor="ctx-budget"
@@ -114,14 +125,13 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
             color: 'var(--text-primary)',
           }}
           aria-describedby="ctx-budget-help"
-          maxLength={200}
+          maxLength={VALIDATION_LIMITS.MAX_FIELD_LENGTH}
         />
         <p id="ctx-budget-help" className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
           Budget context influences cost-sensitive recommendations
         </p>
       </div>
 
-      {/* Risk Tolerance */}
       <div>
         <label
           htmlFor="ctx-risk"
@@ -142,11 +152,9 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
           }}
           aria-describedby="ctx-risk-help"
         >
-          {riskOptions.map((level) => (
+          {RISK_OPTIONS.map((level) => (
             <option key={level} value={level}>
-              {level === 'LOW' ? '🟢 LOW — Flexible, can experiment' :
-               level === 'MEDIUM' ? '🟡 MEDIUM — Standard production' :
-               '🔴 HIGH — Regulated / mission-critical'}
+              {RISK_LABELS[level]}
             </option>
           ))}
         </select>
@@ -155,7 +163,6 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
         </p>
       </div>
 
-      {/* Time Constraint */}
       <div>
         <label
           htmlFor="ctx-time"
@@ -177,14 +184,13 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
             color: 'var(--text-primary)',
           }}
           aria-describedby="ctx-time-help"
-          maxLength={200}
+          maxLength={VALIDATION_LIMITS.MAX_FIELD_LENGTH}
         />
         <p id="ctx-time-help" className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
           Timeline affects trade-offs between speed and rigor
         </p>
       </div>
 
-      {/* Additional Context */}
       <div>
         <label
           htmlFor="ctx-additional"
@@ -206,7 +212,7 @@ export default function ContextControls({ context, onChange, isLoading }: Contex
             minHeight: '60px',
           }}
           aria-describedby="ctx-additional-help"
-          maxLength={1000}
+          maxLength={VALIDATION_LIMITS.MAX_ADDITIONAL_CONTEXT_LENGTH}
           rows={2}
         />
         <p id="ctx-additional-help" className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>

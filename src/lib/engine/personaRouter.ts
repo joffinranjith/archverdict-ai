@@ -11,6 +11,7 @@ import type {
   ContextAnalysis,
   ReasoningStrategy,
 } from '@/types/assistant';
+import { ENGINE_THRESHOLDS } from '@/lib/constants';
 
 /** Complete persona configuration registry */
 const PERSONA_REGISTRY: Record<PersonaId, PersonaConfig> = {
@@ -172,7 +173,7 @@ function calculateRoutingScores(analysis: ContextAnalysis): RoutingScores[] {
   // SRE Scalability Lead scoring
   const sreReasons: string[] = [];
   let sreScore = 0;
-  if (analysis.urgencyScore >= 8) {
+  if (analysis.urgencyScore >= ENGINE_THRESHOLDS.SRE_URGENCY_THRESHOLD) {
     sreScore += 7;
     sreReasons.push(`High urgency score (${analysis.urgencyScore}/10)`);
   }
@@ -225,8 +226,13 @@ export function routePersona(analysis: ContextAnalysis): PersonaRoutingResult {
   }
 
   const selectedPersona = PERSONA_REGISTRY[topScore.personaId];
-  const maxPossibleScore = 15; // approximate maximum achievable score
-  const confidence = Math.min(1, Math.max(0.3, topScore.score / maxPossibleScore));
+  const confidence = Math.min(
+    1,
+    Math.max(
+      ENGINE_THRESHOLDS.MIN_ROUTING_CONFIDENCE,
+      topScore.score / ENGINE_THRESHOLDS.MAX_ROUTING_SCORE
+    )
+  );
 
   const alternatives = scores
     .slice(1)

@@ -2,10 +2,19 @@ import { describe, it, expect } from 'vitest';
 import { routePersona, getPersonaConfig, getAllPersonas } from '@/lib/engine/personaRouter';
 import { analyzeContext } from '@/lib/engine/contextAnalyzer';
 import { PRESET_SCENARIOS } from '@/lib/presets';
+import type { PresetScenario } from '@/types/assistant';
+
+function getPresetOrThrow(index: number): PresetScenario {
+  const preset = PRESET_SCENARIOS[index];
+  if (!preset) {
+    throw new Error(`Missing preset scenario at index ${index}`);
+  }
+  return preset;
+}
 
 describe('personaRouter', () => {
   it('routes tight budget MVP scenario to FinOps Cost Strategist', () => {
-    const mvpPreset = PRESET_SCENARIOS[0]!;
+    const mvpPreset = getPresetOrThrow(0);
     const analysis = analyzeContext(mvpPreset.context);
     const routing = routePersona(analysis);
     expect(routing.persona.id).toBe('finops-cost-strategist');
@@ -14,7 +23,7 @@ describe('personaRouter', () => {
   });
 
   it('routes high-risk PCI/compliance scenario to DevSecOps & Compliance Auditor', () => {
-    const fintechPreset = PRESET_SCENARIOS[1]!;
+    const fintechPreset = getPresetOrThrow(1);
     const analysis = analyzeContext(fintechPreset.context);
     const routing = routePersona(analysis);
     expect(routing.persona.id).toBe('devsecops-compliance-auditor');
@@ -22,7 +31,7 @@ describe('personaRouter', () => {
   });
 
   it('routes high-urgency scaling scenario to SRE Scalability Lead', () => {
-    const viralPreset = PRESET_SCENARIOS[2]!;
+    const viralPreset = getPresetOrThrow(2);
     const analysis = analyzeContext(viralPreset.context);
     const routing = routePersona(analysis);
     expect(routing.persona.id).toBe('sre-scalability-lead');

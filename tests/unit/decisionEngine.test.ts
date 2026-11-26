@@ -3,6 +3,15 @@ import { executeDecision } from '@/lib/engine/decisionEngine';
 import { analyzeContext } from '@/lib/engine/contextAnalyzer';
 import { routePersona } from '@/lib/engine/personaRouter';
 import { PRESET_SCENARIOS } from '@/lib/presets';
+import type { PresetScenario } from '@/types/assistant';
+
+function getPresetOrThrow(index: number): PresetScenario {
+  const preset = PRESET_SCENARIOS[index];
+  if (!preset) {
+    throw new Error(`Missing preset scenario at index ${index}`);
+  }
+  return preset;
+}
 
 describe('decisionEngine', () => {
   const originalKey = process.env['GEMINI_API_KEY'];
@@ -18,7 +27,7 @@ describe('decisionEngine', () => {
   });
 
   it('executes deterministic fallback cleanly when GEMINI_API_KEY is absent', async () => {
-    const context = PRESET_SCENARIOS[0]!.context;
+    const context = getPresetOrThrow(0).context;
     const analysis = analyzeContext(context);
     const routing = routePersona(analysis);
 

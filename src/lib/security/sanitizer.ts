@@ -5,6 +5,8 @@
  * @module lib/security/sanitizer
  */
 
+import { SecurityViolationError } from '@/lib/errors';
+
 /** Result of sanitization check */
 export interface SanitizationResult {
   /** Sanitized/cleaned text */
@@ -166,4 +168,21 @@ export function sanitizeContextFields(
   }
 
   return { sanitized, injectionDetected, injectionPattern };
+}
+
+/**
+ * Sanitizes context fields and throws a typed SecurityViolationError if prompt injection is found.
+ *
+ * @param context - Raw context fields to validate and sanitize
+ * @returns Sanitized record when safe
+ * @throws {SecurityViolationError} When an injection pattern is detected
+ */
+export function assertSafeContextFields(
+  context: Record<string, unknown>
+): Record<string, unknown> {
+  const { sanitized, injectionDetected, injectionPattern } = sanitizeContextFields(context);
+  if (injectionDetected) {
+    throw new SecurityViolationError(injectionPattern);
+  }
+  return sanitized;
 }

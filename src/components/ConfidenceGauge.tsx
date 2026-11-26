@@ -7,18 +7,25 @@
 'use client';
 
 import React from 'react';
+import { ENGINE_THRESHOLDS } from '@/lib/constants';
 
 /** Props for ConfidenceGauge */
-interface ConfidenceGaugeProps {
+export interface ConfidenceGaugeProps {
   /** Confidence score from 0 to 100 */
-  score: number;
+  readonly score: number;
 }
 
 /**
  * Displays the decision confidence score as an accessible SVG circular gauge.
+ *
+ * @param props - Confidence score value
+ * @returns Rendered gauge figure with ARIA description
  */
-export default function ConfidenceGauge({ score }: ConfidenceGaugeProps) {
-  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+export default function ConfidenceGauge({ score }: ConfidenceGaugeProps): React.ReactElement {
+  const clamped = Math.max(
+    ENGINE_THRESHOLDS.CONFIDENCE_MIN,
+    Math.min(ENGINE_THRESHOLDS.CONFIDENCE_MAX, Math.round(score))
+  );
   const radius = 36;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
@@ -31,7 +38,11 @@ export default function ConfidenceGauge({ score }: ConfidenceGaugeProps) {
       : 'var(--warning)';
 
   const label =
-    clamped >= 80 ? 'High Confidence' : clamped >= 60 ? 'Moderate Confidence' : 'Low Confidence';
+    clamped >= 80
+      ? 'High Confidence'
+      : clamped >= 60
+      ? 'Moderate Confidence'
+      : 'Low Confidence';
 
   return (
     <div

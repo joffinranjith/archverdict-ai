@@ -10,24 +10,26 @@ import React from 'react';
 import { Settings, History, Sun, Type } from 'lucide-react';
 
 /** Props for the Header component */
-interface HeaderProps {
+export interface HeaderProps {
   /** Whether high-contrast mode is active */
-  highContrast: boolean;
+  readonly highContrast: boolean;
   /** Toggle high-contrast mode */
-  onToggleContrast: () => void;
+  readonly onToggleContrast: () => void;
   /** Current text size setting */
-  textSize: 'normal' | 'large';
+  readonly textSize: 'normal' | 'large';
   /** Toggle text size */
-  onToggleTextSize: () => void;
+  readonly onToggleTextSize: () => void;
   /** Open session history drawer */
-  onOpenHistory: () => void;
+  readonly onOpenHistory: () => void;
   /** Number of saved sessions */
-  sessionCount: number;
+  readonly sessionCount: number;
 }
 
 /**
  * Application header with branding, accessibility controls, and navigation.
- * Provides accessible toggle buttons for high-contrast mode and text sizing.
+ *
+ * @param props - Header configuration and event callbacks
+ * @returns Rendered semantic header element
  */
 export default function Header({
   highContrast,
@@ -36,7 +38,7 @@ export default function Header({
   onToggleTextSize,
   onOpenHistory,
   sessionCount,
-}: HeaderProps) {
+}: HeaderProps): React.ReactElement {
   return (
     <header
       className="border-b px-4 py-3 flex items-center justify-between"
@@ -62,6 +64,7 @@ export default function Header({
 
       <nav aria-label="Accessibility and settings controls" className="flex items-center gap-2">
         <button
+          type="button"
           onClick={onToggleContrast}
           className="p-2 rounded-lg transition-colors"
           style={{
@@ -76,6 +79,7 @@ export default function Header({
         </button>
 
         <button
+          type="button"
           onClick={onToggleTextSize}
           className="p-2 rounded-lg transition-colors"
           style={{
@@ -90,6 +94,7 @@ export default function Header({
         </button>
 
         <button
+          type="button"
           onClick={onOpenHistory}
           className="p-2 rounded-lg transition-colors relative"
           style={{

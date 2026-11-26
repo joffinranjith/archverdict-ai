@@ -5,6 +5,8 @@
  * @module lib/security/rateLimiter
  */
 
+import { RATE_LIMIT_CONFIG } from '@/lib/constants';
+
 /** Rate limit check result */
 export interface RateLimitResult {
   /** Whether the request is allowed */
@@ -21,12 +23,6 @@ export interface RateLimitResult {
 interface IPRecord {
   timestamps: number[];
 }
-
-/** Default window size in milliseconds (1 minute) */
-const DEFAULT_WINDOW_MS = 60 * 1000;
-
-/** Default maximum requests per window */
-const DEFAULT_MAX_REQUESTS = 30;
 
 /**
  * Sliding-window IP rate limiter.
@@ -54,8 +50,8 @@ export class RateLimiter {
    * @param windowMs - Window duration in milliseconds (default: 60000)
    */
   constructor(
-    maxRequests: number = DEFAULT_MAX_REQUESTS,
-    windowMs: number = DEFAULT_WINDOW_MS
+    maxRequests: number = RATE_LIMIT_CONFIG.DEFAULT_MAX_REQUESTS,
+    windowMs: number = RATE_LIMIT_CONFIG.WINDOW_MS
   ) {
     this.records = new Map();
     this.maxRequests = maxRequests;
@@ -84,7 +80,10 @@ export class RateLimiter {
       // Rate limited
       const oldestInWindow = record.timestamps[0] ?? now;
       const retryAfterMs = oldestInWindow + this.windowMs - now;
-      const retryAfterSeconds = Math.max(1, Math.ceil(retryAfterMs / 1000));
+      const retryAfterSeconds = Math.max(
+        RATE_LIMIT_CONFIG.MIN_RETRY_AFTER_SECONDS,
+        Math.ceil(retryAfterMs / 1000)
+      );
 
       this.records.set(ip, record);
 
@@ -145,6 +144,9 @@ export class RateLimiter {
 
 /** Singleton rate limiter instance */
 export const rateLimiter = new RateLimiter(
-  parseInt(process.env['RATE_LIMIT_MAX'] ?? String(DEFAULT_MAX_REQUESTS), 10),
-  DEFAULT_WINDOW_MS
+  parseInt(
+    process.env['RATE_LIMIT_MAX'] ?? String(RATE_LIMIT_CONFIG.DEFAULT_MAX_REQUESTS),
+    10
+  ),
+  RATE_LIMIT_CONFIG.WINDOW_MS
 );

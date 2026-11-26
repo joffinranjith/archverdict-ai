@@ -6,6 +6,7 @@
  */
 
 import type { ContextProfile, ContextAnalysis, RiskLevel } from '@/types/assistant';
+import { ENGINE_THRESHOLDS } from '@/lib/constants';
 
 /** Keywords that indicate compliance-related requirements */
 const COMPLIANCE_KEYWORDS: Record<string, string> = {
@@ -136,14 +137,25 @@ export function calculateUrgencyScore(context: ContextProfile): number {
   const text = normalize(`${context.query} ${context.timeConstraint} ${context.additionalContext ?? ''}`);
 
   // Urgency amplifiers
-  if (text.includes('urgent') || text.includes('asap') || text.includes('immediately')) score = Math.min(10, score + 2);
-  if (text.includes('spike') || text.includes('outage') || text.includes('down')) score = Math.min(10, score + 2);
-  if (text.includes('deadline') || text.includes('launch')) score = Math.min(10, score + 1);
+  if (text.includes('urgent') || text.includes('asap') || text.includes('immediately')) {
+    score = Math.min(ENGINE_THRESHOLDS.URGENCY_MAX, score + 2);
+  }
+  if (text.includes('spike') || text.includes('outage') || text.includes('down')) {
+    score = Math.min(ENGINE_THRESHOLDS.URGENCY_MAX, score + 2);
+  }
+  if (text.includes('deadline') || text.includes('launch')) {
+    score = Math.min(ENGINE_THRESHOLDS.URGENCY_MAX, score + 1);
+  }
 
   // Urgency dampeners
-  if (text.includes('no rush') || text.includes('eventually') || text.includes('long-term')) score = Math.max(1, score - 1);
+  if (text.includes('no rush') || text.includes('eventually') || text.includes('long-term')) {
+    score = Math.max(ENGINE_THRESHOLDS.URGENCY_MIN, score - 1);
+  }
 
-  return Math.max(1, Math.min(10, score));
+  return Math.max(
+    ENGINE_THRESHOLDS.URGENCY_MIN,
+    Math.min(ENGINE_THRESHOLDS.URGENCY_MAX, score)
+  );
 }
 
 /**

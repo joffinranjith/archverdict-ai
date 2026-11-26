@@ -1,9 +1,9 @@
+import React from 'react';
 import type { Metadata } from 'next';
 import './globals.css';
 
 /**
- * Root layout for ArchVerdict AI application.
- * Provides semantic HTML structure, accessibility landmarks, and global styling.
+ * Root metadata for ArchVerdict AI.
  */
 export const metadata: Metadata = {
   title: 'ArchVerdict AI — Architecture Decision Co-Pilot',
@@ -12,11 +12,18 @@ export const metadata: Metadata = {
   keywords: ['architecture', 'cloud', 'AI', 'decision', 'assistant', 'DevOps', 'SRE', 'FinOps'],
 };
 
+/**
+ * Root layout for ArchVerdict AI application.
+ * Provides semantic HTML structure, accessible skip-to-content link, and global styling.
+ *
+ * @param props - Layout children
+ * @returns Root HTML document shell
+ */
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
-}) {
+  readonly children: React.ReactNode;
+}): React.ReactElement {
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">

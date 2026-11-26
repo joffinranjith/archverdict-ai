@@ -6,12 +6,7 @@
  */
 
 import type { CacheStats } from '@/types/assistant';
-
-/** Default maximum cache entries */
-const DEFAULT_MAX_SIZE = 100;
-
-/** Default TTL in milliseconds (10 minutes) */
-const DEFAULT_TTL_MS = 10 * 60 * 1000;
+import { CACHE_CONFIG } from '@/lib/constants';
 
 /** Internal cache entry with metadata */
 interface CacheEntry<T> {
@@ -45,7 +40,10 @@ export class LRUCache<T> {
    * @param maxSize - Maximum number of entries (default: 100)
    * @param ttlMs - Time-to-live in milliseconds (default: 10 minutes)
    */
-  constructor(maxSize: number = DEFAULT_MAX_SIZE, ttlMs: number = DEFAULT_TTL_MS) {
+  constructor(
+    maxSize: number = CACHE_CONFIG.MAX_SIZE,
+    ttlMs: number = CACHE_CONFIG.TTL_MS
+  ) {
     this.cache = new Map();
     this.maxSize = maxSize;
     this.ttlMs = ttlMs;
@@ -206,8 +204,11 @@ export function generateCacheKey(components: Record<string, string | number>): s
     hash = ((hash << 5) - hash + char) | 0;
   }
 
-  return `av_${Math.abs(hash).toString(36)}`;
+  return `${CACHE_CONFIG.KEY_PREFIX}${Math.abs(hash).toString(36)}`;
 }
 
 /** Singleton cache instance for the assistant pipeline */
-export const assistantCache = new LRUCache<string>(DEFAULT_MAX_SIZE, DEFAULT_TTL_MS);
+export const assistantCache = new LRUCache<string>(
+  CACHE_CONFIG.MAX_SIZE,
+  CACHE_CONFIG.TTL_MS
+);

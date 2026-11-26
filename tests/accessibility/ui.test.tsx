@@ -1,8 +1,13 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import HomePage from '@/app/page';
 import RootLayout from '@/app/layout';
+import ErrorBoundary from '@/components/ErrorBoundary';
+
+function ThrowingWidget(): React.ReactElement {
+  throw new Error('Simulated UI failure');
+}
 
 describe('Accessibility: ArchVerdict AI UI (WCAG 2.1 AA+)', () => {
   it('renders a Skip to main content link in RootLayout', () => {
@@ -78,5 +83,20 @@ describe('Accessibility: ArchVerdict AI UI (WCAG 2.1 AA+)', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('renders an accessible ErrorBoundary alert when a child component throws', () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <ErrorBoundary>
+        <ThrowingWidget />
+      </ErrorBoundary>
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toBeInTheDocument();
+    expect(screen.getByText(/Simulated UI failure/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reset Workspace/i })).toBeInTheDocument();
+    consoleSpy.mockRestore();
   });
 });

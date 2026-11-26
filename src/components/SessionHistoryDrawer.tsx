@@ -1,6 +1,6 @@
 /**
  * @fileoverview Accessible Session History drawer component.
- * Displays past decisions saved in localStorage with Escape key support.
+ * Displays past decisions saved in localStorage with Escape key dismissal.
  * @module components/SessionHistoryDrawer
  */
 
@@ -11,22 +11,25 @@ import { X, Trash2, Clock } from 'lucide-react';
 import type { SessionEntry } from '@/types/assistant';
 
 /** Props for SessionHistoryDrawer */
-interface SessionHistoryDrawerProps {
+export interface SessionHistoryDrawerProps {
   /** Whether the drawer is open */
-  isOpen: boolean;
+  readonly isOpen: boolean;
   /** Close drawer handler */
-  onClose: () => void;
+  readonly onClose: () => void;
   /** Stored sessions */
-  sessions: readonly SessionEntry[];
+  readonly sessions: readonly SessionEntry[];
   /** Load a saved session */
-  onSelectSession: (entry: SessionEntry) => void;
+  readonly onSelectSession: (entry: SessionEntry) => void;
   /** Clear all saved sessions */
-  onClearHistory: () => void;
+  readonly onClearHistory: () => void;
 }
 
 /**
  * Slide-over drawer showing saved decision sessions from localStorage.
  * Supports keyboard navigation and Escape key dismissal.
+ *
+ * @param props - Drawer visibility, saved sessions, and callbacks
+ * @returns Modal dialog element when open, otherwise null
  */
 export default function SessionHistoryDrawer({
   isOpen,
@@ -34,10 +37,10 @@ export default function SessionHistoryDrawer({
   sessions,
   onSelectSession,
   onClearHistory,
-}: SessionHistoryDrawerProps) {
+}: SessionHistoryDrawerProps): React.ReactElement | null {
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
         onClose();
       }
